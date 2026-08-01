@@ -62,7 +62,8 @@ DOWNLOAD_DIR=${output || './downloads'}`;
         </div>
 
         {/* 2-Column Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+        <div className="builder-layout-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+
           
           {/* Left Column: Visual Options */}
           <div className="card">

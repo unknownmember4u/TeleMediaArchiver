@@ -48,6 +48,7 @@ export default function LiveArchiver() {
   ];
 
   const startDownload = () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
     setIsRunning(true);
     setIsPaused(false);
     setProgress(0);
@@ -83,9 +84,9 @@ export default function LiveArchiver() {
       return true;
     }).slice(0, parseInt(limit) || 10);
 
-    const interval = setInterval(() => {
+    intervalRef.current = setInterval(() => {
       if (currentIdx >= filteredItems.length) {
-        clearInterval(interval);
+        if (intervalRef.current) clearInterval(intervalRef.current);
         setIsRunning(false);
         setProgress(100);
         addLog(`[Complete] Archived ${filteredItems.length} media items in strict upload order!`, 'success');
@@ -129,6 +130,7 @@ export default function LiveArchiver() {
   };
 
   const resetAll = () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
     setIsRunning(false);
     setIsPaused(false);
     setProgress(0);
@@ -154,7 +156,8 @@ export default function LiveArchiver() {
         </div>
 
         {/* Archiver Layout Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: '1.5rem', alignItems: 'start' }}>
+        <div className="archiver-layout-grid" style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: '1.5rem', alignItems: 'start' }}>
+
           
           {/* Left Panel: Configuration Controls */}
           <div className="card">
