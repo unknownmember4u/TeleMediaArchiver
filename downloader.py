@@ -5,11 +5,13 @@ import shutil
 import subprocess
 from datetime import datetime
 from pathlib import Path
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, Union
 
 from telethon import TelegramClient
-from telethon.tl.types import DocumentAttributeFilename, Message, DocumentAttributeVideo
+from telethon.tl.types import DocumentAttributeFilename, Message, DocumentAttributeVideo, Channel, Chat, User
 from rich.console import Console
+from rich.table import Table
+from rich.prompt import Prompt
 from rich.progress import (
     Progress,
     TextColumn,
@@ -17,12 +19,11 @@ from rich.progress import (
     DownloadColumn,
     TransferSpeedColumn,
     TimeRemainingColumn,
-    TaskID
 )
 
 console = Console()
 
-VIDEO_EXTENSIONS = {".mp4", ".mkv", ".avi", ".mov", ".webm", ".flv", ".m4v", ".3gp", ".ts"}
+VIDEO_EXTENSIONS = {".mp4", ".mkv", ".avi", ".mov", ".webm", ".flv", ".m4v", ".3gp", ".ts", ".wmv"}
 PDF_EXTENSIONS = {".pdf"}
 
 class MediaDownloader:
@@ -58,6 +59,16 @@ class MediaDownloader:
         clean = re.sub(r"\s+", "_", clean).strip("._")
         return clean or "unnamed_file"
 
+    def get_caption_title(self, msg: Message) -> str:
+        """Extracts first line of caption/text to provide a descriptive title for course files."""
+        text = msg.message or msg.caption or ""
+        if not text:
+            return ""
+        first_line = text.strip().split("\n")[0]
+        # Trim long captions and sanitize
+        clean = self.sanitize_filename(first_line[:60])
+        return clean
+
     def get_media_info(self, msg: Message) -> Optional[Dict[str, str]]:
         """
         Determines media type and original filename for a message.
@@ -72,17 +83,17 @@ class MediaDownloader:
         media_type = None
         orig_name = None
 
-        # Check video first
+        # Check video media directly
         if video:
             media_type = "video"
         elif doc:
             mime = getattr(doc, "mime_type", "") or ""
             if mime.startswith("video/"):
                 media_type = "video"
-            elif mime == "application/pdf":
+            elif mime in ("application/pdf", "application/x-pdf", "application/vnd.pdf"):
                 media_type = "pdf"
 
-        # Check attributes for filename
+        # Check attributes for original filename
         if doc and hasattr(doc, "attributes"):
             for attr in doc.attributes:
                 if isinstance(attr, DocumentAttributeFilename):
@@ -102,7 +113,7 @@ class MediaDownloader:
             else:
                 return None
 
-        # Double check extension matching if media_type wasn't explicit
+        # Check file extension as final fallback
         ext = Path(orig_name).suffix.lower()
         if ext in PDF_EXTENSIONS:
             media_type = "pdf"
@@ -111,6 +122,12 @@ class MediaDownloader:
 
         if not media_type:
             return None
+
+        # Enhance generic names (e.g. document_1.pdf / video_1.mp4) using message caption
+        caption_title = self.get_caption_title(msg)
+        stem = Path(orig_name).stem
+        if (stem.startswith("document_") or stem.startswith("video_") or len(stem) < 3) and caption_title:
+            orig_name = f"{caption_title}{ext}"
 
         return {
             "type": media_type,
@@ -123,9 +140,64 @@ class MediaDownloader:
         me = await self.client.get_me()
         console.print(f"[bold green]✓ Authenticated as {me.first_name} (@{me.username or me.id})[/bold green]")
 
+    async def select_dialog_interactively(self) -> Union[Channel, Chat, User, str]:
+        """
+        Fetches all joined Telegram channels and groups, presenting a numbered table
+        so the user can select their DevOps study channel in one click.
+        """
+        console.print("\n[bold cyan]Fetching your joined channels and groups...[/bold cyan]")
+        dialogs = []
+        async for dialog in self.client.iter_dialogs():
+            if dialog.is_channel or dialog.is_group:
+                dialogs.append(dialog)
+
+        if not dialogs:
+            console.print("[yellow]No joined channels or groups found on your account.[/yellow]")
+            return Prompt.ask("Enter Telegram Channel Username (@username) or Link").strip()
+
+        table = Table(title="Your Joined Telegram Channels & Groups", show_header=True, header_style="bold magenta")
+        table.add_column("#", justify="right", style="cyan", no_wrap=True)
+        table.add_column("Type", style="green")
+        table.add_column("Title", style="bold white")
+        table.add_column("Username / ID", style="dim")
+
+        for idx, d in enumerate(dialogs, 1):
+            dtype = "Channel" if d.is_channel else "Group"
+            username = f"@{d.entity.username}" if getattr(d.entity, "username", None) else f"ID: {d.id}"
+            table.add_column
+            table.add_row(str(idx), dtype, d.name, username)
+
+        console.print(table)
+
+        choice = Prompt.ask(
+            "\nSelect channel number [1-{}] OR enter channel @username/link/search term".format(len(dialogs))
+        ).strip()
+
+        # If user selected a number
+        if choice.isdigit():
+            num = int(choice)
+            if 1 <= num <= len(dialogs):
+                selected = dialogs[num - 1]
+                console.print(f"[bold green]Selected: {selected.name}[/bold green]")
+                return selected.entity
+
+        # Search by title match if user typed a keyword (e.g. "DevOps" or "Shubham")
+        matches = [d for d in dialogs if choice.lower() in d.name.lower()]
+        if len(matches) == 1:
+            console.print(f"[bold green]Matched Channel: {matches[0].name}[/bold green]")
+            return matches[0].entity
+        elif len(matches) > 1:
+            console.print(f"[yellow]Multiple channels matched '{choice}':[/yellow]")
+            for idx, m in enumerate(matches, 1):
+                console.print(f"  [{idx}] {m.name}")
+            sub_choice = Prompt.ask("Select number", choices=[str(i) for i in range(1, len(matches) + 1)])
+            return matches[int(sub_choice) - 1].entity
+
+        return choice
+
     async def download_channel(
         self,
-        channel_input: str,
+        channel_input: Union[str, Channel, Chat, User],
         output_dir: str,
         filter_pdf: bool = True,
         filter_video: bool = True,
@@ -139,18 +211,23 @@ class MediaDownloader:
         output_path = Path(output_dir)
         output_path.mkdir(parents=True, exist_ok=True)
 
-        console.print(f"[bold cyan]Resolving channel target: {channel_input}...[/bold cyan]")
-        try:
-            entity = await self.client.get_entity(channel_input)
+        if isinstance(channel_input, (Channel, Chat, User)):
+            entity = channel_input
             channel_title = getattr(entity, "title", str(channel_input))
             channel_key = str(getattr(entity, "id", channel_input))
-        except Exception as e:
-            console.print(f"[bold red]Failed to resolve channel '{channel_input}': {e}[/bold red]")
-            return
+        else:
+            console.print(f"[bold cyan]Resolving target: {channel_input}...[/bold cyan]")
+            try:
+                entity = await self.client.get_entity(channel_input)
+                channel_title = getattr(entity, "title", str(channel_input))
+                channel_key = str(getattr(entity, "id", channel_input))
+            except Exception as e:
+                console.print(f"[bold red]Failed to resolve channel '{channel_input}': {e}[/bold red]")
+                return
 
-        console.print(f"[bold green]Target Channel:[/bold green] [bold yellow]{channel_title}[/bold yellow]")
+        console.print(f"\n[bold green]Target Channel:[/bold green] [bold yellow]{channel_title}[/bold yellow]")
         console.print(f"[bold green]Output Directory:[/bold green] {output_path.resolve()}")
-        
+
         # Load channel history state
         chan_history = self.history.get(channel_key, {
             "title": channel_title,
@@ -175,9 +252,9 @@ class MediaDownloader:
             if (m_type == "pdf" and not filter_pdf) or (m_type == "video" and not filter_video):
                 continue
 
-            # Increment serial index for every matching item in sequence
+            # Increment serial index for every matching item in channel sequence
             serial_index += 1
-            
+
             msg_date = msg.date
             date_str = msg_date.strftime("%Y%m%d_%H%M%S")
             orig_name = media_info["filename"]
@@ -193,13 +270,21 @@ class MediaDownloader:
                 skipped_count += 1
                 continue
 
+            # Calculate estimated size
+            file_size = 0
+            if getattr(msg, "file", None) and getattr(msg.file, "size", None):
+                file_size = msg.file.size
+            elif getattr(msg, "document", None) and getattr(msg.document, "size", None):
+                file_size = msg.document.size
+
             download_queue.append({
                 "msg": msg,
                 "dest": file_dest,
                 "filename": final_filename,
                 "serial_index": serial_index,
                 "type": m_type,
-                "date": msg_date
+                "date": msg_date,
+                "size": file_size
             })
 
         total_found = serial_index
@@ -236,10 +321,11 @@ class MediaDownloader:
                 file_dest: Path = item["dest"]
                 filename = item["filename"]
                 msg_date: datetime = item["date"]
+                file_size = item["size"] or 100
 
                 file_task = progress.add_task(
-                    f"[cyan]Downloading #{item['serial_index']:04d}: {filename[:30]}...",
-                    total=msg.media.document.size if getattr(msg.media, "document", None) else 100
+                    f"[cyan]Downloading #{item['serial_index']:04d}: {filename[:35]}...",
+                    total=file_size
                 )
 
                 def progress_callback(current, total):

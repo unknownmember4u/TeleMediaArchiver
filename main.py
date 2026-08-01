@@ -5,7 +5,6 @@ from pathlib import Path
 
 from rich.console import Console
 from rich.panel import Panel
-from rich.prompt import Prompt
 
 from config import Config
 from downloader import MediaDownloader
@@ -71,15 +70,6 @@ async def main():
     cfg = Config(env_path=args.env)
     cfg.validate_or_prompt()
 
-    # Determine channel target
-    channel_target = args.channel
-    if not channel_target:
-        channel_target = Prompt.ask("\n[bold yellow]Enter Telegram Channel Username or Link[/bold yellow]").strip()
-
-    if not channel_target:
-        console.print("[bold red]Error: Channel target cannot be empty.[/bold red]")
-        sys.exit(1)
-
     # Determine media filter settings
     filter_pdf = True
     filter_video = True
@@ -94,6 +84,16 @@ async def main():
 
     try:
         await downloader.start()
+
+        # Determine target channel
+        channel_target = args.channel
+        if not channel_target:
+            channel_target = await downloader.select_dialog_interactively()
+
+        if not channel_target:
+            console.print("[bold red]Error: No channel selected.[/bold red]")
+            sys.exit(1)
+
         await downloader.download_channel(
             channel_input=channel_target,
             output_dir=args.output,
