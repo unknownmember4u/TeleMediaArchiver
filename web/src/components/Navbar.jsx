@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Terminal, Download, ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { Terminal, Download, Sparkles } from 'lucide-react';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -9,7 +9,7 @@ export default function Navbar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
 
-      const sections = ['hero', 'demo', 'cli-builder', 'features', 'docs'];
+      const sections = ['hero', 'demo', 'features', 'cli-builder', 'docs'];
       const scrollPosition = window.scrollY + 200;
 
       for (const section of sections) {
@@ -61,19 +61,19 @@ export default function Navbar() {
               TeleMedia<span style={{ color: 'var(--accent-primary)' }}>Archiver</span>
             </div>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-subtle)', fontWeight: 500, marginTop: '-2px' }}>
-              v1.2.0 • Arch & Linux Native
+              Telegram Media Downloader
             </div>
           </div>
         </div>
 
-        {/* Navigation Links */}
+        {/* Clean Navigation Links */}
         <nav style={{ display: 'flex', alignItems: 'center', gap: '1.75rem' }} className="desktop-nav">
           {[
             { id: 'hero', label: 'Overview' },
-            { id: 'demo', label: 'Live Archiver' },
-            { id: 'cli-builder', label: 'CLI Builder' },
+            { id: 'demo', label: 'Web Downloader' },
             { id: 'features', label: 'Features' },
-            { id: 'docs', label: 'Setup & Docs' },
+            { id: 'cli-builder', label: 'CLI Tool' },
+            { id: 'docs', label: 'Setup Docs' },
           ].map((item) => (
             <button
               key={item.id}
@@ -109,14 +109,11 @@ export default function Navbar() {
 
         {/* Action Button */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <div className="badge badge-sage desktop-only">
-            <span className="pulse-dot" /> Live MTProto
-          </div>
           <button 
             className="btn btn-primary btn-sm"
             onClick={() => scrollTo('demo')}
           >
-            <Download size={14} /> Launch Archiver
+            <Download size={14} /> Open Downloader
           </button>
         </div>
 
