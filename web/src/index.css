@@ -1,24 +1,24 @@
-/* Off-Light Minimalist Classic Modern Theme */
+/* Off-White Minimalist Modern Theme */
 
 :root {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Plus Jakarta Sans', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  /* Off-Light Color Palette */
-  --bg-main: #FBFBF8;
+  /* Off-White Curated Palette */
+  --bg-main: #FAF9F5;
   --bg-subtle: #F3F2EB;
   --bg-card: #FFFFFF;
-  --bg-card-hover: #F8F7F2;
+  --bg-card-hover: #FAF8F3;
   --bg-elevated: #FFFFFF;
   
-  --border-subtle: rgba(26, 26, 24, 0.08);
-  --border-medium: rgba(26, 26, 24, 0.14);
-  --border-focus: rgba(200, 109, 81, 0.5);
+  --border-subtle: rgba(28, 25, 23, 0.08);
+  --border-medium: rgba(28, 25, 23, 0.15);
+  --border-focus: rgba(200, 109, 81, 0.4);
 
-  --text-main: #1A1A18;
-  --text-muted: #5E5D57;
-  --text-subtle: #8C8A82;
+  --text-main: #1C1917;
+  --text-muted: #57534E;
+  --text-subtle: #8D8883;
 
   --accent-primary: #C86D51; /* Warm terracotta/bronze */
   --accent-primary-hover: #B55C41;
@@ -31,21 +31,21 @@
   --accent-blue-light: rgba(59, 113, 159, 0.08);
 
   /* Rich Terminal Palette */
-  --term-bg: #1A1A18;
-  --term-surface: #242421;
-  --term-border: #33332E;
-  --term-text: #E6E5DF;
-  --term-muted: #8C8A82;
-  --term-green: #52B788;
-  --term-cyan: #64DFDF;
-  --term-amber: #F4A261;
+  --term-bg: #1C1917;
+  --term-surface: #262320;
+  --term-border: #383431;
+  --term-text: #F5F4EE;
+  --term-muted: #8D8883;
+  --term-green: #40916C;
+  --term-cyan: #52B788;
+  --term-amber: #E9C46A;
   --term-blue: #7209B7;
 
-  /* Shadows & Depth */
-  --shadow-sm: 0 1px 3px rgba(26, 26, 24, 0.04), 0 1px 2px rgba(26, 26, 24, 0.02);
-  --shadow-md: 0 4px 12px rgba(26, 26, 24, 0.05), 0 1px 3px rgba(26, 26, 24, 0.03);
-  --shadow-lg: 0 12px 32px rgba(26, 26, 24, 0.08), 0 2px 6px rgba(26, 26, 24, 0.03);
-  --shadow-inner: inset 0 2px 4px rgba(26, 26, 24, 0.03);
+  /* Soft Ambient Shadows */
+  --shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.03), 0 1px 2px rgba(28, 25, 23, 0.02);
+  --shadow-md: 0 4px 12px rgba(28, 25, 23, 0.04), 0 1px 3px rgba(28, 25, 23, 0.02);
+  --shadow-lg: 0 12px 32px rgba(28, 25, 23, 0.06), 0 2px 6px rgba(28, 25, 23, 0.02);
+  --shadow-inner: inset 0 2px 4px rgba(28, 25, 23, 0.03);
 
   --radius-sm: 6px;
   --radius-md: 10px;

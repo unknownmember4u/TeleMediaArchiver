@@ -1,50 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { Terminal, Download, Sparkles } from 'lucide-react';
+import React from 'react';
+import { Terminal, Code } from 'lucide-react';
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('hero');
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-
-      const sections = ['hero', 'demo', 'features', 'cli-builder', 'docs'];
-      const scrollPosition = window.scrollY + 200;
-
-      for (const section of sections) {
-        const el = document.getElementById(section);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollTo = (id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   return (
-    <header className={`glass-header ${scrolled ? 'shadow-sm' : ''}`}>
-      <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '4.25rem' }}>
+    <header className="glass-header">
+      <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '4rem' }}>
         
         {/* Brand Logo */}
-        <div 
-          onClick={() => scrollTo('hero')}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <div style={{
             background: 'var(--text-main)',
             color: '#FFF',
@@ -60,61 +23,24 @@ export default function Navbar() {
             <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '1.1rem', letterSpacing: '-0.02em' }}>
               TeleMedia<span style={{ color: 'var(--accent-primary)' }}>Archiver</span>
             </div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-subtle)', fontWeight: 500, marginTop: '-2px' }}>
-              Telegram Media Downloader
-            </div>
           </div>
         </div>
 
-        {/* Clean Navigation Links */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: '1.75rem' }} className="desktop-nav">
-          {[
-            { id: 'hero', label: 'Overview' },
-            { id: 'demo', label: 'Web Downloader' },
-            { id: 'features', label: 'Features' },
-            { id: 'cli-builder', label: 'CLI Tool' },
-            { id: 'docs', label: 'Setup Docs' },
-          ].map((item) => (
-            <button
-              key={item.id}
-              onClick={() => scrollTo(item.id)}
-              style={{
-                background: 'none',
-                border: 'none',
-                fontFamily: 'var(--font-sans)',
-                fontSize: '0.875rem',
-                fontWeight: activeSection === item.id ? 600 : 500,
-                color: activeSection === item.id ? 'var(--text-main)' : 'var(--text-muted)',
-                cursor: 'pointer',
-                transition: 'color var(--transition-fast)',
-                position: 'relative',
-                padding: '0.25rem 0'
-              }}
-            >
-              {item.label}
-              {activeSection === item.id && (
-                <div style={{
-                  position: 'absolute',
-                  bottom: '-4px',
-                  left: 0,
-                  right: 0,
-                  height: '2px',
-                  background: 'var(--accent-primary)',
-                  borderRadius: '2px'
-                }} />
-              )}
-            </button>
-          ))}
-        </nav>
-
-        {/* Action Button */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <button 
-            className="btn btn-primary btn-sm"
-            onClick={() => scrollTo('demo')}
+        {/* Status & Github link */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            <span className="pulse-dot" />
+            <span>Ready</span>
+          </div>
+          <a 
+            href="https://github.com/unknownmember4u/TeleMediaArchiver" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="btn btn-secondary btn-sm"
+            style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}
           >
-            <Download size={14} /> Open Downloader
-          </button>
+            <Code size={14} /> GitHub
+          </a>
         </div>
 
       </div>

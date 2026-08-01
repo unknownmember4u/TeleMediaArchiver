@@ -1,24 +1,14 @@
 import React from 'react';
 import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import HowItWorks from './components/HowItWorks';
 import LiveArchiver from './components/LiveArchiver';
-import Features from './components/Features';
-import CliBuilder from './components/CliBuilder';
-import InstallGuide from './components/InstallGuide';
 import Footer from './components/Footer';
 
 export default function App() {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-main)' }}>
       <Navbar />
-      <main style={{ flex: 1 }}>
-        <Hero />
-        <HowItWorks />
+      <main style={{ flex: 1, paddingTop: '2.5rem', paddingBottom: '4rem' }}>
         <LiveArchiver />
-        <Features />
-        <CliBuilder />
-        <InstallGuide />
       </main>
       <Footer />
     </div>
